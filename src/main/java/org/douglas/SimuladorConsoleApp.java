@@ -1,0 +1,152 @@
+package org.douglas;
+
+import org.douglas.model.*;
+import org.douglas.service.QuestionService;
+import org.douglas.service.SimulatorService;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
+
+/**
+ * Aplicação de console para testar o sistema de simulados
+ * Execute esta classe para ver o simulador em ação!
+ */
+public class SimuladorConsoleApp {
+
+    public static void main(String[] args) {
+        System.out.println("=".repeat(60));
+        System.out.println("  SISTEMA DE SIMULADOS - JCP-21");
+        System.out.println("=".repeat(60));
+
+        QuestionService questionService = new QuestionService();
+        SimulatorService simulatorService = new SimulatorService();
+
+        // Injetar manualmente o questionService no simulatorService
+        try {
+            var field = SimulatorService.class.getDeclaredField("questionService");
+            field.setAccessible(true);
+            field.set(simulatorService, questionService);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return;
+        }
+
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("\nCategorias disponíveis:");
+        System.out.println("1. Java");
+        System.out.println("2. Algoritmos");
+        System.out.println("3. Banco de Dados");
+        System.out.println("4. Todas");
+        System.out.print("\nEscolha uma categoria (1-4): ");
+        int catChoice = scanner.nextInt();
+        scanner.nextLine(); // Consumir newline
+
+        String category = switch (catChoice) {
+            case 1 -> "Java";
+            case 2 -> "Algoritmos";
+            case 3 -> "Banco de Dados";
+            default -> null;
+        };
+
+        System.out.println("\nNíveis de dificuldade:");
+        System.out.println("1. Fácil");
+        System.out.println("2. Médio");
+        System.out.println("3. Difícil");
+        System.out.println("4. Todos");
+        System.out.print("\nEscolha a dificuldade (1-4): ");
+        int diffChoice = scanner.nextInt();
+        scanner.nextLine(); // Consumir newline
+
+        String difficulty = switch (diffChoice) {
+            case 1 -> "Fácil";
+            case 2 -> "Médio";
+            case 3 -> "Difícil";
+            default -> null;
+        };
+
+        System.out.print("\nQuantas questões deseja no simulado? ");
+        int numQuestions = scanner.nextInt();
+        scanner.nextLine(); // Consumir newline
+
+        // Criar o simulado
+        SimulatorRequest request = new SimulatorRequest(numQuestions, category, difficulty);
+        SimulatorResponse simulator;
+
+        try {
+            simulator = simulatorService.createSimulator(request);
+        } catch (IllegalArgumentException e) {
+            System.out.println("\n❌ Erro: " + e.getMessage());
+            scanner.close();
+            return;
+        }
+
+        System.out.println("\n" + "=".repeat(60));
+        System.out.println("  SIMULADO CRIADO - ID: " + simulator.getSimulatorId());
+        System.out.println("  Total de questões: " + simulator.getNumberOfQuestions());
+        System.out.println("=".repeat(60));
+
+        // Apresentar as questões e coletar respostas
+        Map<Long, Integer> answers = new HashMap<>();
+
+        for (int i = 0; i < simulator.getQuestions().size(); i++) {
+            QuestionResponse question = simulator.getQuestions().get(i);
+
+            System.out.println("\n📝 Questão " + (i + 1) + " de " + simulator.getNumberOfQuestions());
+            System.out.println("Categoria: " + question.getCategory() + " | Dificuldade: " + question.getDifficulty());
+            System.out.println("\n" + question.getText());
+
+            for (int j = 0; j < question.getOptions().size(); j++) {
+                System.out.println("  " + j + ") " + question.getOptions().get(j));
+            }
+
+            System.out.print("\nSua resposta (0-" + (question.getOptions().size() - 1) + "): ");
+            int answer = scanner.nextInt();
+            scanner.nextLine(); // Consumir newline
+
+            answers.put(question.getId(), answer);
+        }
+
+        // Submeter as respostas
+        AnswerRequest answerRequest = new AnswerRequest(simulator.getSimulatorId(), answers);
+        ResultResponse result = simulatorService.submitAnswers(answerRequest);
+
+        // Mostrar o resultado
+        System.out.println("\n" + "=".repeat(60));
+        System.out.println("  RESULTADO DO SIMULADO");
+        System.out.println("=".repeat(60));
+        System.out.println("\n📊 Estatísticas:");
+        System.out.println("   Total de questões: " + result.getTotalQuestions());
+        System.out.println("   ✅ Acertos: " + result.getCorrectAnswers());
+        System.out.println("   ❌ Erros: " + result.getWrongAnswers());
+        System.out.printf("   📈 Pontuação: %.1f%%\n", result.getScorePercentage());
+
+        // Mostrar detalhes de cada questão
+        System.out.println("\n📋 Detalhes por questão:");
+        for (int i = 0; i < simulator.getQuestions().size(); i++) {
+            QuestionResponse question = simulator.getQuestions().get(i);
+            Boolean correct = result.getQuestionResults().get(question.getId());
+
+            String status = correct ? "✅ CORRETA" : "❌ INCORRETA";
+            System.out.println("\n   Questão " + (i + 1) + ": " + status);
+            System.out.println("   " + question.getText());
+        }
+
+        // Avaliação final
+        System.out.println("\n" + "=".repeat(60));
+        double score = result.getScorePercentage();
+        if (score >= 90) {
+            System.out.println("   🏆 EXCELENTE! Parabéns!");
+        } else if (score >= 70) {
+            System.out.println("   👍 MUITO BOM! Continue assim!");
+        } else if (score >= 50) {
+            System.out.println("   📚 BOM! Mas ainda pode melhorar!");
+        } else {
+            System.out.println("   💪 Continue estudando! Você vai conseguir!");
+        }
+        System.out.println("=".repeat(60));
+
+        scanner.close();
+    }
+}

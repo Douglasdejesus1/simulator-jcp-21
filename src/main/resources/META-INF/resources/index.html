@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Simulados - JCP-21</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .setup-form {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .question-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .question-meta {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .score {
+            font-size: 4em;
+            color: #667eea;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-size: 1.2em;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Sistema de Simulados</h1>
+
+        <div id="setupSection" class="setup-form">
+            <div class="form-group">
+                <label for="numberOfQuestions">Número de Questões:</label>
+                <input type="number" id="numberOfQuestions" min="1" max="20" value="5">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Categoria:</label>
+                <select id="category">
+                    <option value="">Todas</option>
+                    <option value="Java">Java</option>
+                    <option value="Algoritmos">Algoritmos</option>
+                    <option value="Banco de Dados">Banco de Dados</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="difficulty">Dificuldade:</label>
+                <select id="difficulty">
+                    <option value="">Todas</option>
+                    <option value="Fácil">Fácil</option>
+                    <option value="Médio">Médio</option>
+                    <option value="Difícil">Difícil</option>
+                </select>
+            </div>
+
+            <button onclick="createSimulator()">🚀 Iniciar Simulado</button>
+        </div>
+
+        <div id="loadingSection" class="loading hidden">
+            Carregando questões...
+        </div>
+
+        <div id="questionsSection" class="question-container"></div>
+
+        <div id="resultSection" class="result-container"></div>
+    </div>
+
+    <script>
+        let simulatorData = null;
+        let userAnswers = {};
+
+        async function createSimulator() {
+            const numberOfQuestions = document.getElementById('numberOfQuestions').value;
+            const category = document.getElementById('category').value;
+            const difficulty = document.getElementById('difficulty').value;
+
+            document.getElementById('setupSection').classList.add('hidden');
+            document.getElementById('loadingSection').classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/simulator/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        numberOfQuestions: parseInt(numberOfQuestions),
+                        category: category || null,
+                        difficulty: difficulty || null
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    alert('Erro: ' + error.error);
+                    document.getElementById('setupSection').classList.remove('hidden');
+                    document.getElementById('loadingSection').classList.add('hidden');
+                    return;
+                }
+
+                simulatorData = await response.json();
+                displayQuestions();
+            } catch (error) {
+                alert('Erro ao criar simulado: ' + error.message);
+                document.getElementById('setupSection').classList.remove('hidden');
+                document.getElementById('loadingSection').classList.add('hidden');
+            }
+        }
+
+        function displayQuestions() {
+            document.getElementById('loadingSection').classList.add('hidden');
+            const questionsSection = document.getElementById('questionsSection');
+            questionsSection.style.display = 'block';
+
+            let html = '';
+            simulatorData.questions.forEach((question, index) => {
+                html += `
+                    <div class="question">
+                        <div class="question-header">
+                            <span class="question-number">Questão ${index + 1} de ${simulatorData.questions.length}</span>
+                            <span class="question-meta">${question.category} | ${question.difficulty}</span>
+                        </div>
+                        <div class="question-text">${question.text}</div>
+                        <div class="options">
+                            ${question.options.map((option, optIndex) => `
+                                <div class="option" onclick="selectOption(${question.id}, ${optIndex}, this)">
+                                    ${optIndex}) ${option}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '<button onclick="submitAnswers()">✅ Enviar Respostas</button>';
+            questionsSection.innerHTML = html;
+        }
+
+        function selectOption(questionId, optionIndex, element) {
+            // Remove seleção anterior da mesma questão
+            const question = element.closest('.question');
+            question.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            // Adiciona seleção
+            element.classList.add('selected');
+            userAnswers[questionId] = optionIndex;
+        }
+
+        async function submitAnswers() {
+            if (Object.keys(userAnswers).length < simulatorData.questions.length) {
+                alert('Por favor, responda todas as questões!');
+                return;
+            }
+
+            document.getElementById('questionsSection').classList.add('hidden');
+            document.getElementById('loadingSection').classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/simulator/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        simulatorId: simulatorData.simulatorId,
+                        answers: userAnswers
+                    })
+                });
+
+                const result = await response.json();
+                displayResult(result);
+            } catch (error) {
+                alert('Erro ao enviar respostas: ' + error.message);
+            }
+        }
+
+        function displayResult(result) {
+            document.getElementById('loadingSection').classList.add('hidden');
+            const resultSection = document.getElementById('resultSection');
+            resultSection.style.display = 'block';
+
+            let emoji = '🏆';
+            let message = 'EXCELENTE!';
+
+            if (result.scorePercentage < 90 && result.scorePercentage >= 70) {
+                emoji = '👍';
+                message = 'MUITO BOM!';
+            } else if (result.scorePercentage < 70 && result.scorePercentage >= 50) {
+                emoji = '📚';
+                message = 'BOM!';
+            } else if (result.scorePercentage < 50) {
+                emoji = '💪';
+                message = 'CONTINUE ESTUDANDO!';
+            }
+
+            resultSection.innerHTML = `
+                <div>${emoji}</div>
+                <h2>${message}</h2>
+                <div class="score">${result.scorePercentage.toFixed(1)}%</div>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" style="color: #28a745;">✅ ${result.correctAnswers}</div>
+                        <div class="stat-label">Acertos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" style="color: #dc3545;">❌ ${result.wrongAnswers}</div>
+                        <div class="stat-label">Erros</div>
+                    </div>
+                </div>
+                <button onclick="location.reload()">🔄 Novo Simulado</button>
+            `;
+        }
+    </script>
+</body>
+</html>
