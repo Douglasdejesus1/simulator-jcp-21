@@ -17,6 +17,7 @@ public class SimuladorConsoleApp {
     public static void main(String[] args) {
         System.out.println("=".repeat(60));
         System.out.println("  SISTEMA DE SIMULADOS - JCP-21");
+        System.out.println("  Sistema com 5 Níveis de Dificuldade Progressivos");
         System.out.println("=".repeat(60));
 
         QuestionService questionService = new QuestionService();
@@ -51,18 +52,22 @@ public class SimuladorConsoleApp {
         };
 
         System.out.println("\nNíveis de dificuldade:");
-        System.out.println("1. Fácil");
-        System.out.println("2. Médio");
-        System.out.println("3. Difícil");
-        System.out.println("4. Todos");
-        System.out.print("\nEscolha a dificuldade (1-4): ");
+        System.out.println("1. Nível 1 - Muito Fácil");
+        System.out.println("2. Nível 2 - Fácil");
+        System.out.println("3. Nível 3 - Médio");
+        System.out.println("4. Nível 4 - Difícil");
+        System.out.println("5. Nível 5 - Muito Difícil");
+        System.out.println("6. Todos os Níveis");
+        System.out.print("\nEscolha a dificuldade (1-6): ");
         int diffChoice = scanner.nextInt();
         scanner.nextLine(); // Consumir newline
 
-        String difficulty = switch (diffChoice) {
-            case 1 -> "Fácil";
-            case 2 -> "Médio";
-            case 3 -> "Difícil";
+        Integer difficultyLevel = switch (diffChoice) {
+            case 1 -> 1;
+            case 2 -> 2;
+            case 3 -> 3;
+            case 4 -> 4;
+            case 5 -> 5;
             default -> null;
         };
 
@@ -70,8 +75,16 @@ public class SimuladorConsoleApp {
         int numQuestions = scanner.nextInt();
         scanner.nextLine(); // Consumir newline
 
+        System.out.println("\n" + "⭐".repeat(30));
+        System.out.println("⭐ SISTEMA DE PROGRESSÃO DE DIFICULDADE:");
+        System.out.println("⭐ • Todas as questões começam no Nível 5 (Muito Difícil)");
+        System.out.println("⭐ • ✅ A cada ACERTO, a dificuldade DIMINUI um nível!");
+        System.out.println("⭐ • ❌ A cada ERRO, a dificuldade AUMENTA um nível!");
+        System.out.println("⭐ • Quanto mais você acerta, mais fácil fica!");
+        System.out.println("⭐".repeat(30));
+
         // Criar o simulado
-        SimulatorRequest request = new SimulatorRequest(numQuestions, category, difficulty);
+        SimulatorRequest request = new SimulatorRequest(numQuestions, category, difficultyLevel);
         SimulatorResponse simulator;
 
         try {
@@ -94,7 +107,9 @@ public class SimuladorConsoleApp {
             QuestionResponse question = simulator.getQuestions().get(i);
 
             System.out.println("\n📝 Questão " + (i + 1) + " de " + simulator.getNumberOfQuestions());
-            System.out.println("Categoria: " + question.getCategory() + " | Dificuldade: " + question.getDifficulty());
+            System.out.println("Categoria: " + question.getCategory());
+            System.out.println("Dificuldade Base: " + question.getBaseDifficulty());
+            System.out.println("Dificuldade Atual: " + question.getDifficulty() + " (Nível " + question.getDifficultyLevel() + ")");
             System.out.println("\n" + question.getText());
 
             for (int j = 0; j < question.getOptions().size(); j++) {
@@ -145,6 +160,7 @@ public class SimuladorConsoleApp {
         } else {
             System.out.println("   💪 Continue estudando! Você vai conseguir!");
         }
+        System.out.println("\n   💡 Dica: Com cada acerto, as próximas questões ficam mais fáceis!");
         System.out.println("=".repeat(60));
 
         scanner.close();

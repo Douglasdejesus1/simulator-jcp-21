@@ -3,15 +3,15 @@ package org.douglas.model;
 public class SimulatorRequest {
     private int numberOfQuestions;
     private String category;
-    private String difficulty;
+    private Integer difficultyLevel; // Agora é 1-5 (opcional)
 
     public SimulatorRequest() {
     }
 
-    public SimulatorRequest(int numberOfQuestions, String category, String difficulty) {
+    public SimulatorRequest(int numberOfQuestions, String category, Integer difficultyLevel) {
         this.numberOfQuestions = numberOfQuestions;
         this.category = category;
-        this.difficulty = difficulty;
+        this.difficultyLevel = difficultyLevel;
     }
 
     public int getNumberOfQuestions() {
@@ -30,11 +30,11 @@ public class SimulatorRequest {
         this.category = category;
     }
 
-    public String getDifficulty() {
-        return difficulty;
+    public Integer getDifficultyLevel() {
+        return difficultyLevel;
     }
 
-    public void setDifficulty(String difficulty) {
-        this.difficulty = difficulty;
+    public void setDifficultyLevel(Integer difficultyLevel) {
+        this.difficultyLevel = difficultyLevel;
     }
 }

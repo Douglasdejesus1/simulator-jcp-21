@@ -25,7 +25,7 @@ public class SimulatorService {
         // Buscar questões disponíveis
         List<Question> availableQuestions = questionService.getQuestionsByCategoryAndDifficulty(
                 request.getCategory(),
-                request.getDifficulty()
+                request.getDifficultyLevel()
         );
 
         if (availableQuestions.isEmpty()) {
@@ -73,9 +73,13 @@ public class SimulatorService {
             if (userAnswer != null && userAnswer == question.getCorrectAnswerIndex()) {
                 correctAnswers++;
                 questionResults.put(questionId, true);
+                // A cada acerto, diminui a dificuldade (fica mais fácil)
+                question.decreaseDifficulty();
             } else {
                 wrongAnswers++;
                 questionResults.put(questionId, false);
+                // A cada erro, aumenta a dificuldade (fica mais difícil)
+                question.increaseDifficulty();
             }
         }
 

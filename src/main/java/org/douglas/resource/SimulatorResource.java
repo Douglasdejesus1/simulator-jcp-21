@@ -9,6 +9,7 @@ import org.douglas.service.QuestionService;
 import org.douglas.service.SimulatorService;
 
 import java.util.List;
+import java.util.Map;
 
 @Path("/api/simulator")
 @Produces(MediaType.APPLICATION_JSON)
@@ -77,7 +78,14 @@ public class SimulatorResource {
     @GET
     @Path("/difficulties")
     public Response getDifficulties() {
-        List<String> difficulties = List.of("Fácil", "Médio", "Difícil");
+        // Retorna os 5 níveis de dificuldade
+        List<Map<String, Object>> difficulties = List.of(
+            Map.of("level", 1, "description", "Nível 1 - Muito Fácil"),
+            Map.of("level", 2, "description", "Nível 2 - Fácil"),
+            Map.of("level", 3, "description", "Nível 3 - Médio"),
+            Map.of("level", 4, "description", "Nível 4 - Difícil"),
+            Map.of("level", 5, "description", "Nível 5 - Muito Difícil (Padrão)")
+        );
         return Response.ok(difficulties).build();
     }
 

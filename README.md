@@ -23,17 +23,40 @@ O sistema vem com 20 questões pré-cadastradas sobre:
 
 ## 🏃 Como Executar
 
-### Modo de Desenvolvimento
+### ⚠️ IMPORTANTE - PowerShell
+
+No PowerShell do Windows, use `.\` antes dos comandos:
+- ✅ Correto: `.\run-dev.bat`
+- ❌ Errado: `run-dev.bat`
+
+### Modo 1: Interface Web (Recomendado)
 
 Execute a aplicação em modo dev (com live reload):
 
-```shell
-./mvnw quarkus:dev
+```powershell
+# Windows PowerShell:
+.\run-dev.bat
+
+# Ou manualmente:
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.9.10-hotspot"
+.\mvnw.cmd quarkus:dev
 ```
 
 A aplicação estará disponível em: http://localhost:8080
 
 Interface de desenvolvimento: http://localhost:8080/q/dev/
+
+### Modo 2: Console App (Mais Rápido para Testar)
+
+```powershell
+# Windows PowerShell:
+.\run-console.bat
+
+# Ou manualmente:
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.9.10-hotspot"
+.\mvnw.cmd compile
+java -cp target\classes org.douglas.SimuladorConsoleApp
+```
 
 ## 📖 Como Usar a API
 

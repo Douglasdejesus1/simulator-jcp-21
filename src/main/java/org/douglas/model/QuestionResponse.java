@@ -7,7 +7,9 @@ public class QuestionResponse {
     private String text;
     private List<String> options;
     private String category;
-    private String difficulty;
+    private String difficulty; // Dificuldade atual
+    private String baseDifficulty; // Dificuldade base da questão
+    private int difficultyLevel; // Nível numérico (1-5)
 
     public QuestionResponse() {
     }
@@ -17,7 +19,13 @@ public class QuestionResponse {
         this.text = question.getText();
         this.options = question.getOptions();
         this.category = question.getCategory();
-        this.difficulty = question.getDifficulty();
+
+        DifficultyLevel current = question.getCurrentDifficulty();
+        this.difficulty = current != null ? current.toString() : DifficultyLevel.getDefault().toString();
+        this.difficultyLevel = current != null ? current.getLevel() : 5;
+
+        DifficultyLevel base = question.getBaseDifficulty();
+        this.baseDifficulty = base != null ? base.toString() : DifficultyLevel.getDefault().toString();
     }
 
     public Long getId() {
@@ -58,5 +66,21 @@ public class QuestionResponse {
 
     public void setDifficulty(String difficulty) {
         this.difficulty = difficulty;
+    }
+
+    public String getBaseDifficulty() {
+        return baseDifficulty;
+    }
+
+    public void setBaseDifficulty(String baseDifficulty) {
+        this.baseDifficulty = baseDifficulty;
+    }
+
+    public int getDifficultyLevel() {
+        return difficultyLevel;
+    }
+
+    public void setDifficultyLevel(int difficultyLevel) {
+        this.difficultyLevel = difficultyLevel;
     }
 }
