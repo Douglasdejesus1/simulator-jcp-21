@@ -32,10 +32,20 @@ public class SimulatorService {
             throw new IllegalArgumentException("Nenhuma questão encontrada para os critérios especificados");
         }
 
+        // Verificar se há menos questões disponíveis que o solicitado
+        String warning = null;
+        int requestedQuestions = request.getNumberOfQuestions();
+        int availableCount = availableQuestions.size();
+
+        if (requestedQuestions > availableCount) {
+            warning = String.format("Atenção! Apenas %d questões disponíveis com os filtros selecionados. Simulado gerado com %d questões.",
+                    availableCount, availableCount);
+        }
+
         // Selecionar questões aleatórias
         List<Question> selectedQuestions = selectRandomQuestions(
                 availableQuestions,
-                request.getNumberOfQuestions()
+                requestedQuestions
         );
 
         // Gerar ID único para o simulado
@@ -49,7 +59,7 @@ public class SimulatorService {
                 .map(QuestionResponse::new)
                 .collect(Collectors.toList());
 
-        return new SimulatorResponse(simulatorId, selectedQuestions.size(), questionResponses);
+        return new SimulatorResponse(simulatorId, selectedQuestions.size(), questionResponses, warning);
     }
 
     public ResultResponse submitAnswers(AnswerRequest answerRequest) {

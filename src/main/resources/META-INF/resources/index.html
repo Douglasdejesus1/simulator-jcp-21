@@ -220,15 +220,18 @@
             </div>
 
             <div class="form-group">
-                <label for="difficulty">Nível de Dificuldade:</label>
+                <label for="difficulty">Nível de Dificuldade ATUAL:</label>
                 <select id="difficulty">
                     <option value="">Todos os Níveis</option>
                     <option value="1">Nível 1 - Muito Fácil</option>
                     <option value="2">Nível 2 - Fácil</option>
                     <option value="3">Nível 3 - Médio</option>
                     <option value="4">Nível 4 - Difícil</option>
-                    <option value="5">Nível 5 - Muito Difícil</option>
+                    <option value="5" selected>Nível 5 - Muito Difícil (padrão)</option>
                 </select>
+                <p style="font-size: 0.85em; color: #666; margin-top: 5px;">
+                    ⚠️ Todas as questões começam no Nível 5. Este filtro busca questões que já progrediram para o nível selecionado.
+                </p>
             </div>
 
             <button onclick="createSimulator()">🚀 Iniciar Simulado</button>
@@ -277,6 +280,14 @@
                 }
 
                 simulatorData = await response.json();
+                console.log('Simulador criado:', simulatorData);
+
+                // Mostrar alerta se houver warning
+                if (simulatorData.warning && typeof simulatorData.warning === 'string' && simulatorData.warning.trim() !== '') {
+                    console.log('Warning recebido:', simulatorData.warning);
+                    alert('⚠️ AVISO:\n\n' + simulatorData.warning);
+                }
+
                 displayQuestions();
             } catch (error) {
                 alert('Erro ao criar simulado: ' + error.message);

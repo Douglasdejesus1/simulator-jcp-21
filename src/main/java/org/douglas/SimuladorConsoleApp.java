@@ -51,12 +51,14 @@ public class SimuladorConsoleApp {
             default -> null;
         };
 
-        System.out.println("\nNíveis de dificuldade:");
-        System.out.println("1. Nível 1 - Muito Fácil");
-        System.out.println("2. Nível 2 - Fácil");
-        System.out.println("3. Nível 3 - Médio");
-        System.out.println("4. Nível 4 - Difícil");
-        System.out.println("5. Nível 5 - Muito Difícil");
+        System.out.println("\nNíveis de dificuldade ATUAIS (após progressão):");
+        System.out.println("⚠️  Atenção: Todas as questões COMEÇAM no Nível 5!");
+        System.out.println("⚠️  Este filtro busca questões que JÁ PROGREDIRAM para esse nível.");
+        System.out.println("1. Nível 1 - Muito Fácil (após 4 acertos)");
+        System.out.println("2. Nível 2 - Fácil (após 3 acertos)");
+        System.out.println("3. Nível 3 - Médio (após 2 acertos)");
+        System.out.println("4. Nível 4 - Difícil (após 1 acerto)");
+        System.out.println("5. Nível 5 - Muito Difícil (inicial)");
         System.out.println("6. Todos os Níveis");
         System.out.print("\nEscolha a dificuldade (1-6): ");
         int diffChoice = scanner.nextInt();
@@ -99,6 +101,12 @@ public class SimuladorConsoleApp {
         System.out.println("  SIMULADO CRIADO - ID: " + simulator.getSimulatorId());
         System.out.println("  Total de questões: " + simulator.getNumberOfQuestions());
         System.out.println("=".repeat(60));
+
+        // Mostrar alerta se houver
+        if (simulator.getWarning() != null && !simulator.getWarning().isEmpty()) {
+            System.out.println("\n" + simulator.getWarning());
+            System.out.println();
+        }
 
         // Apresentar as questões e coletar respostas
         Map<Long, Integer> answers = new HashMap<>();
